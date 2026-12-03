@@ -52,6 +52,7 @@ async function render() {
         <div class="form-row"><label>Your profit (₦ per 1000, added to cost)</label><input id="gp-profit" type="number" inputmode="decimal" value="${esc(gp.profit)}" /></div>
         <div class="form-row"><label>Round sell price up to nearest (₦)</label><input id="gp-round" type="number" inputmode="numeric" min="1" value="${esc(gp.round_to)}" /></div>
       </div>
+      <p class="muted" id="gp-eg" style="font-size:.85rem;margin-top:4px"></p>
       <div class="form-actions"><button id="gp-save" class="btn-secondary" style="background:rgb(var(--accent));color:rgb(var(--accentink))">Save &amp; reprice everything</button></div>
       <p class="error-text hidden" id="gp-err"></p>
     </div>
@@ -106,6 +107,16 @@ async function render() {
   const $ = (s) => content.querySelector(s)
   const err = (el, msg) => { el.textContent = msg; el.classList.toggle('hidden', !msg) }
 
+  function gpEg() {
+    const profit = Number($('#gp-profit').value) || 0
+    const round_to = Math.max(1, Number($('#gp-round').value) || 1)
+    const cost = 5000
+    const sell = Math.max(round_to, Math.ceil((cost + profit) / round_to) * round_to)
+    $('#gp-eg').textContent = `Example: a service that costs you ₦${cost.toLocaleString('en-NG')} per 1000 sells for ₦${sell.toLocaleString('en-NG')} per 1000.`
+  }
+  gpEg()
+  $('#gp-profit').addEventListener('input', gpEg)
+  $('#gp-round').addEventListener('input', gpEg)
   $('#gp-save').addEventListener('click', async (e) => {
     const b = e.currentTarget
     const profit = Number($('#gp-profit').value)

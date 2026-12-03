@@ -402,6 +402,7 @@ async function renderRealPricing(content) {
         <div class="form-row"><label>Round sell price up to nearest (₦)</label>
           <input id="rp-round" type="number" min="1" value="${esc(settings.round_to)}" />
         </div>
+        <p class="muted" id="rp-eg" style="font-size:.85rem;margin-top:4px"></p>
         <div class="form-actions">
           <button id="rp-save" class="btn-secondary" style="background:rgb(var(--accent));color:rgb(var(--accentink))">Save &amp; reprice everything</button>
           <span id="rp-msg" class="muted"></span>
@@ -421,6 +422,16 @@ async function renderRealPricing(content) {
         </tbody>
       </table>` : '<div class="empty">No real-number pricing entered yet. Add rows under Manual prices first.</div>'}
     `
+    function rpEg() {
+      const profit = Number(content.querySelector('#rp-profit').value) || 0
+      const round_to = Math.max(1, Number(content.querySelector('#rp-round').value) || 1)
+      const cost = 2000
+      const sell = Math.max(round_to, Math.ceil((cost + profit) / round_to) * round_to)
+      content.querySelector('#rp-eg').textContent = `Example: a number that costs you ${fmt(cost)} sells for ${fmt(sell)}.`
+    }
+    rpEg()
+    content.querySelector('#rp-profit').addEventListener('input', rpEg)
+    content.querySelector('#rp-round').addEventListener('input', rpEg)
     content.querySelector('#rp-save').addEventListener('click', async () => {
       const profit = Number(content.querySelector('#rp-profit').value)
       const round_to = Math.max(1, Math.floor(Number(content.querySelector('#rp-round').value)))

@@ -45,6 +45,7 @@ async function render() {
         <div class="form-row"><label>Round sell price up to nearest (₦)</label><input id="lg-round" type="number" inputmode="numeric" value="${esc(s.round_to)}" /></div>
         <div class="form-row"><label>Accounts page</label><select id="lg-open"><option value="true"${s.is_open ? ' selected' : ''}>Open</option><option value="false"${s.is_open ? '' : ' selected'}>Closed</option></select></div>
       </div>
+      <p class="muted" id="lg-eg" style="font-size:.85rem;margin-top:4px"></p>
       <div class="form-row"><label>Refund note customers see</label><textarea id="lg-note" rows="3">${esc(s.refund_note)}</textarea></div>
       <div class="form-actions"><button id="lg-save" class="btn-secondary" style="background:rgb(var(--accent));color:rgb(var(--accentink))">Save &amp; reprice everything</button></div>
       <p class="error-text hidden" id="lg-err"></p>
@@ -68,6 +69,16 @@ async function render() {
   const $ = (q) => content.querySelector(q)
   const err = (el, msg) => { el.textContent = msg; el.classList.toggle('hidden', !msg) }
 
+  function lgEg() {
+    const profit = Number($('#lg-val').value) || 0
+    const round_to = Math.max(1, Number($('#lg-round').value) || 1)
+    const cost = 3000
+    const sell = Math.max(round_to, Math.ceil((cost + profit) / round_to) * round_to)
+    $('#lg-eg').textContent = `Example: an account that costs you ${fmt(cost)} sells for ${fmt(sell)}.`
+  }
+  lgEg()
+  $('#lg-val').addEventListener('input', lgEg)
+  $('#lg-round').addEventListener('input', lgEg)
   $('#lg-save').addEventListener('click', async () => {
     const row = { markup_type: 'fixed', markup_value: Number($('#lg-val').value), round_to: Math.max(1, Math.floor(Number($('#lg-round').value) || 10)), refund_note: $('#lg-note').value.trim(), is_open: $('#lg-open').value === 'true' }
     if (!(row.markup_value >= 0)) return err($('#lg-err'), 'Enter a profit of 0 or more.')
