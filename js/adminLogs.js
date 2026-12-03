@@ -1,6 +1,6 @@
 // Admin "Accounts" tab (social account logs). Loaded by admin.html; draws into #admin-content when its tab is tapped.
-// Flexible markup (percent or fixed naira, default for everything + optional per-product override),
-// import from a provider, switch products on/off, and edit prices by hand.
+// One flat-₦ profit, added to every product's cost (independent of Disposable, Real Numbers and Social
+// Boost), import from a provider, switch products on/off, and fine-tune any single product by hand.
 import { supabase } from './supabaseClient.js'
 import { SUPABASE_URL } from './config.js'
 import { fmt } from './currency.js'
@@ -33,21 +33,20 @@ async function render() {
     supabase.from('smm_providers').select('id,name,api_url').order('name')
   ])
   const provs = (providers || []).filter(p => /\/api\/v\d+\/?$/i.test(p.api_url || ''))
-  const s = st || { markup_type: 'percent', markup_value: 40, round_to: 10, refund_note: '', is_open: true }
+  const s = st || { markup_value: 0, round_to: 10, refund_note: '', is_open: true }
   content.innerHTML = `
     <div class="admin-head"><h2>Accounts</h2></div>
-    <p class="muted admin-hint">Social account logins you resell. Set your default markup, import products, and fine-tune any single product. Changing the default re-prices every product whose price you have not locked.</p>
+    <p class="muted admin-hint">Social account logins you resell. Set your profit, import products, and fine-tune any single product. Changing your profit re-prices every product whose price you have not locked. Independent from Disposable Numbers, Real Numbers, and Social Boost.</p>
 
-    <div class="sb-sec"><h3>Markup and rules</h3></div>
+    <div class="sb-sec"><h3>Your profit</h3></div>
     <div class="card" style="padding:14px">
       <div class="sb-grid">
-        <div class="form-row"><label>Markup type</label><select id="lg-type"><option value="percent"${s.markup_type === 'percent' ? ' selected' : ''}>Percent (%)</option><option value="fixed"${s.markup_type === 'fixed' ? ' selected' : ''}>Fixed naira per account</option></select></div>
-        <div class="form-row"><label>Markup amount</label><input id="lg-val" type="number" inputmode="decimal" value="${esc(s.markup_value)}" /></div>
-        <div class="form-row"><label>Round up to</label><input id="lg-round" type="number" inputmode="numeric" value="${esc(s.round_to)}" /></div>
+        <div class="form-row"><label>Your profit (₦, added to cost)</label><input id="lg-val" type="number" inputmode="decimal" value="${esc(s.markup_value)}" /></div>
+        <div class="form-row"><label>Round sell price up to nearest (₦)</label><input id="lg-round" type="number" inputmode="numeric" value="${esc(s.round_to)}" /></div>
         <div class="form-row"><label>Accounts page</label><select id="lg-open"><option value="true"${s.is_open ? ' selected' : ''}>Open</option><option value="false"${s.is_open ? '' : ' selected'}>Closed</option></select></div>
       </div>
       <div class="form-row"><label>Refund note customers see</label><textarea id="lg-note" rows="3">${esc(s.refund_note)}</textarea></div>
-      <div class="form-actions"><button id="lg-save" class="btn-secondary" style="background:rgb(var(--accent));color:rgb(var(--accentink))">Save</button></div>
+      <div class="form-actions"><button id="lg-save" class="btn-secondary" style="background:rgb(var(--accent));color:rgb(var(--accentink))">Save &amp; reprice everything</button></div>
       <p class="error-text hidden" id="lg-err"></p>
     </div>
 
@@ -70,8 +69,8 @@ async function render() {
   const err = (el, msg) => { el.textContent = msg; el.classList.toggle('hidden', !msg) }
 
   $('#lg-save').addEventListener('click', async () => {
-    const row = { markup_type: $('#lg-type').value, markup_value: Number($('#lg-val').value), round_to: Math.max(1, Math.floor(Number($('#lg-round').value) || 10)), refund_note: $('#lg-note').value.trim(), is_open: $('#lg-open').value === 'true' }
-    if (!(row.markup_value >= 0)) return err($('#lg-err'), 'Enter a markup of 0 or more.')
+    const row = { markup_type: 'fixed', markup_value: Number($('#lg-val').value), round_to: Math.max(1, Math.floor(Number($('#lg-round').value) || 10)), refund_note: $('#lg-note').value.trim(), is_open: $('#lg-open').value === 'true' }
+    if (!(row.markup_value >= 0)) return err($('#lg-err'), 'Enter a profit of 0 or more.')
     const { error } = await supabase.from('log_settings').update(row).eq('id', 1)
     if (error) return err($('#lg-err'), error.message)
     err($('#lg-err'), ''); tell('Saved. Prices updated.', 'success'); drawList()
@@ -83,7 +82,7 @@ async function render() {
       const b = e.currentTarget; b.disabled = true; b.textContent = 'Checking...'; err($('#lg-ierr'), ''); applyBtn.disabled = true
       try {
         const r = await callFn({ mode: 'preview', provider_id: $('#lg-prov').value })
-        $('#lg-out').innerHTML = `<div class="card" style="padding:12px;margin-top:10px"><p><b>${r.in_provider}</b> products at the provider. Categories: ${esc((r.categories || []).join(', ') || 'none')}. Default markup: <b>${esc(r.markup)}</b>.</p>
+        $('#lg-out').innerHTML = `<div class="card" style="padding:12px;margin-top:10px"><p><b>${r.in_provider}</b> products at the provider. Categories: ${esc((r.categories || []).join(', ') || 'none')}. Your profit: <b>${esc(r.markup)}</b>.</p>
           ${(r.sample || []).map(x => `<div class="sb-o-meta" style="padding:4px 0"><span>${esc(x.name)} <em class="muted">(${esc(x.category)})</em></span><span class="mono">${fmt(x.cost)} → ${fmt(x.sell)}</span><span>${x.stock} left</span></div>`).join('')}
           ${r.in_provider === 0 ? '<p class="muted">Nothing to import yet. A test key shows no products. Use your live key.</p>' : ''}</div>`
         applyBtn.disabled = r.in_provider === 0
@@ -113,7 +112,7 @@ async function render() {
         <div class="sb-prov-top"><div style="min-width:0"><b>${esc(r.name)}</b><div class="sb-url">${esc(r.category)} · cost ${fmt(r.cost)} · ${r.stock} left</div></div>
           <span class="sb-pill ${r.is_active ? 'on' : ''}">${r.is_active ? 'On' : 'Off'}</span></div>
         <div class="sb-o-meta"><span>Your price: <b class="mono">${fmt(r.sell_price)}</b>${r.price_locked ? ' (locked)' : ''}</span>
-          <span class="muted">${r.markup_type ? `own markup ${r.markup_value}${r.markup_type === 'fixed' ? ' naira' : '%'}` : 'default markup'}</span></div>
+          <span class="muted">${r.markup_value != null && r.price_locked !== true && r.markup_type ? `own profit ${r.markup_value} naira` : 'default profit'}</span></div>
         <div class="sb-acts"><button class="btn-secondary" data-tog="${r.id}">${r.is_active ? 'Turn off' : 'Turn on'}</button><button class="btn-secondary" data-edit="${r.id}">Edit price</button></div>
       </div>`).join('') : '<div class="card" style="padding:14px"><span class="muted">No products yet. Import above.</span></div>'
     content.querySelectorAll('#lg-list [data-tog]').forEach(b => b.addEventListener('click', async () => {
@@ -124,10 +123,9 @@ async function render() {
       const r = rows.find(x => x.id === b.dataset.edit)
       const card = content.querySelector(`#lg-list [data-id="${r.id}"]`)
       card.innerHTML = `<div class="admin-form" style="margin:0"><b>${esc(r.name)}</b>
-        <p class="muted admin-hint">Either give this product its own markup, or type an exact price and lock it. Leave both empty to follow the default.</p>
+        <p class="muted admin-hint">Either give this product its own flat-₦ profit, or type an exact price and lock it. Leave both empty to follow your default profit above.</p>
         <div class="sb-grid">
-          <div class="form-row"><label>Own markup type</label><select data-f="mt"><option value="">Use default</option><option value="percent"${r.markup_type === 'percent' ? ' selected' : ''}>Percent (%)</option><option value="fixed"${r.markup_type === 'fixed' ? ' selected' : ''}>Fixed naira</option></select></div>
-          <div class="form-row"><label>Own markup amount</label><input data-f="mv" type="number" inputmode="decimal" value="${esc(r.markup_value ?? '')}" /></div>
+          <div class="form-row"><label>Own profit (₦, optional)</label><input data-f="mv" type="number" inputmode="decimal" value="${r.markup_type === 'fixed' ? esc(r.markup_value ?? '') : ''}" placeholder="leave empty to use default" /></div>
           <div class="form-row"><label>Exact price (locks it)</label><input data-f="price" type="number" inputmode="decimal" value="${r.price_locked ? esc(r.sell_price) : ''}" placeholder="optional" /></div>
         </div>
         <div class="form-actions"><button class="btn-secondary" data-f="save" style="background:rgb(var(--accent));color:rgb(var(--accentink))">Save</button><button class="btn-secondary" data-f="cancel">Cancel</button></div>
@@ -136,11 +134,11 @@ async function render() {
       f('cancel').addEventListener('click', paint)
       f('save').addEventListener('click', async () => {
         const price = f('price').value.trim()
-        const mt = f('mt').value
+        const mv = f('mv').value.trim()
         const row = price ? { price_locked: true, sell_price: Number(price), markup_type: null, markup_value: null }
-          : { price_locked: false, markup_type: mt || null, markup_value: mt ? Number(f('mv').value) : null }
+          : { price_locked: false, markup_type: mv ? 'fixed' : null, markup_value: mv ? Number(mv) : null }
         if (price && !(Number(price) > 0)) { f('err').textContent = 'Enter a price above 0.'; f('err').classList.remove('hidden'); return }
-        if (mt && !(Number(f('mv').value) >= 0)) { f('err').textContent = 'Enter the markup amount.'; f('err').classList.remove('hidden'); return }
+        if (mv && !(Number(mv) >= 0)) { f('err').textContent = 'Enter the profit amount.'; f('err').classList.remove('hidden'); return }
         const { error } = await supabase.from('log_products').update(row).eq('id', r.id)
         if (error) { f('err').textContent = error.message; f('err').classList.remove('hidden'); return }
         drawList()

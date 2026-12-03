@@ -1,5 +1,8 @@
 // Admin "Social Boost" tab. Loaded by admin.html; draws into #admin-content when its tab is tapped.
-// Providers (any standard SMM panel), import with your own markup, and edit your prices by hand.
+// Your profit (flat ₦ per 1000, independent of Disposable, Real Numbers and Accounts) is set once at
+// the top and applied to every service's cost automatically. Providers, import-time markup, and
+// per-service manual price edits all still work exactly as before — a price you edit by hand below
+// gets locked and survives the next "Save & reprice everything".
 import { supabase } from './supabaseClient.js'
 import { SUPABASE_URL } from './config.js'
 
@@ -33,11 +36,27 @@ async function callFn(body) {
 }
 
 async function render() {
-  const { data: providers } = await supabase.from('smm_providers').select('id,name,api_url,is_active').order('name')
+  const [{ data: providers }, { data: settings }] = await Promise.all([
+    supabase.from('smm_providers').select('id,name,api_url,is_active').order('name'),
+    supabase.from('smm_settings').select('*').eq('id', 1).single()
+  ])
   const provs = providers || []
+  const gp = settings || { profit: 0, round_to: 10 }
   content.innerHTML = `
     <div class="admin-head"><h2>Social Boost</h2></div>
-    <p class="muted admin-hint">Add any SMM panel that offers the standard API (it gives you an API URL and a key). You can add several and switch whenever you like. Your prices are yours: edit them below and imports will never overwrite them.</p>
+
+    <div class="sb-sec"><h3>Your profit</h3></div>
+    <div class="card" style="padding:14px">
+      <p class="muted admin-hint">Added to every service's cost per 1000, across every provider. Independent from Disposable Numbers, Real Numbers, and Accounts — changing it here never touches those. A price you edit by hand below is locked and stays put the next time you save here.</p>
+      <div class="sb-grid">
+        <div class="form-row"><label>Your profit (₦ per 1000, added to cost)</label><input id="gp-profit" type="number" inputmode="decimal" value="${esc(gp.profit)}" /></div>
+        <div class="form-row"><label>Round sell price up to nearest (₦)</label><input id="gp-round" type="number" inputmode="numeric" min="1" value="${esc(gp.round_to)}" /></div>
+      </div>
+      <div class="form-actions"><button id="gp-save" class="btn-secondary" style="background:rgb(var(--accent));color:rgb(var(--accentink))">Save &amp; reprice everything</button></div>
+      <p class="error-text hidden" id="gp-err"></p>
+    </div>
+
+    <p class="muted admin-hint">Add any SMM panel that offers the standard API (it gives you an API URL and a key). You can add several and switch whenever you like.</p>
 
     <div class="sb-sec"><h3>Providers</h3></div>
     <div id="smm-provs">${provs.length ? provs.map(p => `
@@ -63,11 +82,11 @@ async function render() {
     </div></details>
 
     <details class="card sb-fold"><summary>Import services from a provider</summary><div class="sb-body">
-      <p class="muted admin-hint">Tip: import one platform at a time. Type a word like "instagram followers" in Filter, tap Preview, then Apply.</p>
+      <p class="muted admin-hint">Tip: import one platform at a time. Type a word like "instagram followers" in Filter, tap Preview, then Apply. Your profit above is what sets the price — the markup % below is only a one-time starting point for newly imported services, and you can leave it at 0 if you'd rather your profit box set the price right away.</p>
       <div class="form-row"><label>Provider</label><select id="imp-p">${provs.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div>
       <div class="form-row"><label>Filter</label><input id="imp-f" placeholder="e.g. instagram followers" value="${esc(store.get('f', ''))}" /></div>
       <div class="sb-grid">
-        <div class="form-row"><label>Markup %</label><input id="imp-m" type="number" inputmode="decimal" value="${esc(store.get('m', '60'))}" /></div>
+        <div class="form-row"><label>Starting markup %</label><input id="imp-m" type="number" inputmode="decimal" value="${esc(store.get('m', '0'))}" /></div>
         <div class="form-row"><label>Round up to</label><input id="imp-o" type="number" inputmode="numeric" value="${esc(store.get('o', '10'))}" /></div>
         <div class="form-row"><label>Naira per provider unit</label><input id="imp-r" type="number" inputmode="decimal" placeholder="e.g. 1500" value="${esc(store.get('r', ''))}" /></div>
         <div class="form-row"><label>Max to import</label><input id="imp-l" type="number" inputmode="numeric" value="${esc(store.get('l', '40'))}" /></div>
@@ -86,6 +105,18 @@ async function render() {
 
   const $ = (s) => content.querySelector(s)
   const err = (el, msg) => { el.textContent = msg; el.classList.toggle('hidden', !msg) }
+
+  $('#gp-save').addEventListener('click', async (e) => {
+    const b = e.currentTarget
+    const profit = Number($('#gp-profit').value)
+    const round_to = Math.max(1, Math.floor(Number($('#gp-round').value) || 10))
+    if (!(round_to >= 1)) return err($('#gp-err'), 'Round-to must be 1 or more.')
+    err($('#gp-err'), '')
+    b.disabled = true; b.textContent = 'Saving...'
+    const { error } = await supabase.from('smm_settings').update({ profit, round_to }).eq('id', 1)
+    if (error) { err($('#gp-err'), error.message); b.disabled = false; b.textContent = 'Save & reprice everything'; return }
+    render()
+  })
 
   $('#smm-add').addEventListener('click', async () => {
     const row = { name: $('#smm-name').value.trim(), api_url: $('#smm-url').value.trim(), api_key: $('#smm-key').value.trim() }
@@ -188,4 +219,3 @@ async function render() {
   $('#svc-q').addEventListener('input', () => { clearTimeout(window.__smmT); window.__smmT = setTimeout(loadServices, 300) })
   loadServices()
   }
-      
