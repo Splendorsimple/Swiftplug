@@ -1366,3 +1366,58 @@ html.light { --shadow: 0 2px 0 rgba(60,50,20,.08), 0 1px 2px rgba(60,50,20,.06);
 .btn-primary, .service-card, .hm-tile .hm-ti, .card, .tier-chip {
   transition: transform .18s cubic-bezier(.2,.8,.2,1), border-color .18s ease, box-shadow .18s ease;
 }
+/* ======================================================================
+   v14: fixes the background-grain bug from v13, and brings the whole
+   admin dashboard (not just the screens you showed) up to the same
+   restrained, consistent look — dropdowns, filters, tables, forms.
+   Paste this at the very bottom of css/style.css, after the v13 block.
+   ====================================================================== */
+
+/* 1. Remove the v13 grain — it tiled visibly instead of reading as
+      texture. Flat colour is better than a visible checkerboard. */
+body {
+  background-image: none;
+}
+
+/* 2. Native <select> dropdowns everywhere in admin (and the rest of the
+      site) get the same shaped, de-browserified look as every input next
+      to them — a custom chevron instead of the OS default arrow. */
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23939a99' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 18px;
+  padding-right: 40px;
+}
+
+/* 3. Admin forms: consistent spacing and alignment between a label and
+      its field, in both the stacked (phone) and side-by-side (desktop)
+      layouts — currently relies on each page's own markup being tidy. */
+.admin-form .form-row { gap: 8px; }
+.admin-form .form-row label { font-weight: 600; color: rgb(var(--muted)); }
+
+/* 4. Admin cards: same radius step-down as the rest of the site (v13 #4
+      set .card to 20px already) — carries through automatically since
+      admin reuses .card, but tables inside those cards get a touch more
+      breathing room so dense data doesn't feel cramped. */
+.admin-main td, .admin-main th { line-height: 1.4; }
+
+/* 5. Status pills (badge/sb-pill) get one consistent sizing rule instead
+      of each page setting its own padding/font-size. */
+.badge, .sb-pill {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 4px 11px; border-radius: 999px; font-size: .75rem; font-weight: 700;
+  line-height: 1.5;
+}
+
+/* 6. Buttons inside admin cards (Check balance, Turn off, Edit, Delete)
+      currently share .btn-secondary with the rest of the site, which is
+      right — but on narrow phones they were a touch short for two-line
+      labels like "Import services". Give them a touch more vertical room. */
+.sb-acts button, .admin-form .form-actions button { min-height: 46px; line-height: 1.25; }
+
+/* 7. Admin empty-states and hints: slightly tighter line length so they
+      read as a sentence, not a run-on paragraph edge-to-edge on phones. */
+.admin-hint, .empty { max-width: 56ch; }
