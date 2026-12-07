@@ -1298,3 +1298,71 @@ body.tb-on .sp-fab { bottom: calc(96px + env(safe-area-inset-bottom)) !important
 .pf-avs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
 .pf-avb { width: 100%; height: auto; aspect-ratio: 1; border-radius: 18px; }
 .nb-hero-btns a { white-space: nowrap; padding: 13px 8px; }
+/* ======================================================================
+   v13: art direction. Same brand colours, same classes, same markup —
+   this removes the generic "AI fintech" tells (blurred corner-glow blobs,
+   everything maximally rounded, headings in plain Inter) and replaces
+   them with something more deliberate. Paste this at the very bottom of
+   css/style.css, after everything already there. To go back: delete from
+   here to the end of the file.
+   ====================================================================== */
+
+/* 1. A distinctive display face for headings and big numbers only — body
+      text, forms and tables stay on Inter for density and legibility. */
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;1,9..144,500&display=swap');
+
+h1, .hm-hi h1, .hero h1, .wl-head h1, .pf-hero h1, .sb-hero h1, .nb-hello, .nb-bal,
+.wallet-summary .amount, .wl-amt, .hm-amt, .legal h1 {
+  font-family: 'Fraunces', 'Inter', serif;
+  font-optical-sizing: auto;
+  font-weight: 560;
+  letter-spacing: -.01em;
+  font-style: normal;
+}
+h2 { font-family: 'Inter', sans-serif; font-weight: 700; letter-spacing: -.01em; }
+
+/* 2. Replace every soft corner-glow blob with a quieter, more deliberate
+      mark: a thin lime corner bracket instead of a blurred radial smear.
+      This one change removes the single biggest "generated" tell. */
+.hero::after, .wallet-summary::after, .hm-bal::after, .wl-card::after, .pf-hero::after, .nb-hero::after {
+  background: none;
+  width: 64px; height: 64px; right: 20px; top: 20px; left: auto; bottom: auto;
+  border-radius: 0;
+  border-top: 1.5px solid rgba(var(--accent), .5);
+  border-right: 1.5px solid rgba(var(--accent), .5);
+}
+
+/* 3. A faint grain so flat colour fields read as material, not a flat
+      vector fill. Pure CSS, no image asset needed. */
+body {
+  background-image:
+    radial-gradient(1px 1px at 20% 30%, rgba(var(--fg), .035) 50%, transparent 51%),
+    radial-gradient(1px 1px at 70% 65%, rgba(var(--fg), .03) 50%, transparent 51%),
+    radial-gradient(1px 1px at 40% 80%, rgba(var(--fg), .03) 50%, transparent 51%);
+  background-size: 180px 180px, 220px 220px, 160px 160px;
+  background-repeat: repeat;
+}
+
+/* 4. Restraint on radius: hero/balance surfaces keep their big curve —
+      that stays the brand signature — but ordinary cards, buttons, inputs
+      and tables step down a notch so the whole screen isn't one shape. */
+.card, .sb-card, .hm-card, .wl-faq, .nb-sec, .nb-help { border-radius: 20px; }
+.btn-primary, .btn-outline, input, select, textarea { border-radius: 12px; }
+.pill-btn, .segmented, .segmented button, .tier-chip, .wl-tabs button { border-radius: 999px; }
+
+/* 5. A quieter shadow language: short and dense instead of a wide glow —
+      reads as a physical edge rather than a soft drop shadow. */
+:root { --shadow: 0 2px 0 rgba(0,0,0,.18), 0 1px 2px rgba(0,0,0,.12); }
+html.light { --shadow: 0 2px 0 rgba(60,50,20,.08), 0 1px 2px rgba(60,50,20,.06); }
+
+/* 6. Section rhythm: a thin rule and real space above each major heading
+      reads as edited, not auto-generated. */
+.hm-head h2, .admin-head h2, .v5-head h2, .wl-hist-head h2, .wl-faq h2 {
+  padding-bottom: 10px; border-bottom: 1px solid rgba(var(--line), .1); margin-bottom: 18px;
+}
+
+/* 7. Calmer motion: longer, eased transitions instead of a generic
+      120ms linear snap. */
+.btn-primary, .service-card, .hm-tile .hm-ti, .card, .tier-chip {
+  transition: transform .18s cubic-bezier(.2,.8,.2,1), border-color .18s ease, box-shadow .18s ease;
+}
