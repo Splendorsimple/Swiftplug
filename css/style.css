@@ -1421,3 +1421,69 @@ select {
 /* 7. Admin empty-states and hints: slightly tighter line length so they
       read as a sentence, not a run-on paragraph edge-to-edge on phones. */
 .admin-hint, .empty { max-width: 56ch; }
+/* ======================================================================
+   v15: a real signature texture, replacing the flat background left by
+   v14 (which removed the buggy v13 grain). This one is actual randomized
+   noise (SVG feTurbulence), not a repeating dot pattern, so it reads as
+   material instead of tiling visibly — tested at 800x600 across 4+ tile
+   repeats in both dark and light mode before sending. Paste this at the
+   very bottom of css/style.css, after the v13 and v14 blocks.
+   ====================================================================== */
+body {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+}
+/* ======================================================================
+   v16: motion + a more distinctive icon treatment. Pure CSS — no new
+   <script> tags, no HTML changes, nothing to break. Paste this at the
+   very bottom of css/style.css, after v13/v14/v15.
+   ====================================================================== */
+
+/* 1. Tap/press feedback: every tappable surface shrinks very slightly the
+      instant you touch it, so the app feels responsive under your thumb
+      instead of static. Respects anyone with motion sensitivity turned on
+      in their phone's accessibility settings. */
+@media (prefers-reduced-motion: no-preference) {
+  .hm-tile, .service-card, .card, .tier-chip, .btn-primary, .btn-outline,
+  .btn-secondary, .pill-btn, .sb-chip, .v5-stat, .stat-card {
+    transition: transform .15s cubic-bezier(.2,.8,.2,1), border-color .18s ease, box-shadow .18s ease;
+  }
+  .hm-tile:active, .service-card:active, .tier-chip:active, .btn-primary:active,
+  .btn-outline:active, .btn-secondary:active, .pill-btn:active, .sb-chip:active {
+    transform: scale(.96);
+  }
+  .card:active { transform: scale(.995); }
+
+  /* 2. A calm entrance when a page first loads: the hero/balance block and
+        the cards below it rise and fade in with a short stagger, instead
+        of just snapping into place. Plays once, never on scroll, so it
+        never gets in the way of actually using the app. */
+  .hero, .hm-hi, .wl-head, .pf-hero, .sb-hero, .admin-head, .legal h1 {
+    animation: sp-rise .5s cubic-bezier(.16,1,.3,1) both;
+  }
+  .hm-bal, .wallet-summary, .wl-card, .nb-hero { animation: sp-rise .55s cubic-bezier(.16,1,.3,1) .05s both; }
+  main > *:nth-of-type(1) { animation-delay: 0s; }
+  main > *:nth-of-type(2) { animation-delay: .06s; }
+  main > *:nth-of-type(3) { animation-delay: .12s; }
+  @keyframes sp-rise {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+}
+
+/* 3. A more distinctive icon treatment: instead of a flat tinted square
+      behind each icon, a soft two-stop gradient and a thin inner ring —
+      reads as a crafted badge rather than a plain colour swatch. Also
+      unifies stroke weight/rounding across every icon in the app, since
+      several were drawn at slightly different stroke-widths. */
+.hm-ti, .service-icon, .v5-sic, .v5-aic, .v5-promo-ic {
+  position: relative;
+  background-image: linear-gradient(155deg, rgba(255,255,255,.14), rgba(255,255,255,0) 60%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.12);
+}
+.hm-ti svg, .service-icon svg, .v5-sic svg, .v5-aic svg, .v5-promo-ic svg,
+.sb-svc-top svg, .nb-ic svg {
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
