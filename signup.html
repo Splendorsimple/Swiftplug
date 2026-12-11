@@ -28,6 +28,8 @@
     <form id="signup-form">
       <div class="field"><label for="email">Email</label><input type="email" id="email" autocomplete="email" inputmode="email" autocapitalize="none" placeholder="you@example.com" required /></div>
       <div class="field"><label for="password">Password</label><div class="pw-wrap"><input type="password" id="password" autocomplete="new-password" placeholder="At least 6 characters" minlength="6" required /><button type="button" class="pw-eye" aria-label="Show password" data-for="password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div></div>
+      <div class="field"><label for="pin1">Wallet PIN (4 digits)</label><input type="password" id="pin1" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" required /><small class="sb-limits">You'll need this whenever you add money to your wallet.</small></div>
+      <div class="field"><label for="pin2">Type your PIN again</label><input type="password" id="pin2" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" required /></div>
       <div class="field consent">
         <input type="checkbox" id="agree" required />
         <label for="agree">I agree to the <a href="terms.html" class="link">Terms of Service</a> and acceptable use policy.</label>

@@ -52,6 +52,13 @@
     <p class="error-text hidden" id="pf-pw-err"></p>
     <button class="btn-primary" id="pf-pw-save" type="button">Update password</button>
 
+    <div class="pf-sec"><span class="pf-sic c-violet"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="3"/><circle cx="12" cy="15" r="1.6"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span><span>WALLET PIN</span></div>
+    <p class="muted pf-hint" id="pf-pin-status" style="margin-top:0">Checking…</p>
+    <div class="field"><label for="pf-pin1">New 4-digit PIN</label><input id="pf-pin1" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" /></div>
+    <div class="field"><label for="pf-pin2">Type it again</label><input id="pf-pin2" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••" /></div>
+    <p class="error-text hidden" id="pf-pin-err"></p>
+    <button class="btn-primary" id="pf-pin-save" type="button">Set PIN</button>
+
     <div class="pf-sec"><span class="pf-sic c-amber"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span><span>YOUR DEVICES</span></div>
     <p class="muted pf-hint" style="margin-top:0">Signed in on a phone you lost, or a computer that is not yours? Sign out everywhere, then sign in again here.</p>
     <button class="btn-outline pf-wide" id="pf-all" type="button">Sign out on all devices</button>
