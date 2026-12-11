@@ -35,6 +35,10 @@ body.sp-away .sp-fab{transform:translateY(150px);opacity:0;pointer-events:none}
 @keyframes sp-fade{from{opacity:0}to{opacity:1}}
 @keyframes sp-up{from{transform:translateY(100%)}to{transform:none}}
 @media (prefers-reduced-motion:reduce){.sp-toast,.sp-ov,.sp-sheet{animation:none}}
+.sp-pin-input{width:100%;margin:4px 0 6px;padding:14px;border-radius:14px;border:1px solid rgba(var(--line),.18);
+  background:rgb(var(--bg));color:rgb(var(--fg));font:inherit;font-size:1.5rem;letter-spacing:.6em;text-indent:.3em;text-align:center}
+.sp-pin-input:focus{outline:2px solid rgb(var(--accent));outline-offset:2px}
+.sp-sheet p.sp-pin-err{color:#ef4444;font-size:.85rem;margin:0 0 14px}
 `
 
 function ensureStyle() {
@@ -103,7 +107,75 @@ export function confirmSheet(message, opts = {}) {
   })
 }
 
-window.spUI = { toast, confirm: confirmSheet }
+// PIN sheet: asks for a 4-digit PIN and, if opts.verify is given, checks it
+// (opts.verify(pin) must return { ok, error }) and lets the person retry on
+// a wrong PIN without closing the sheet. Resolves true once verified/entered,
+// or false if they cancel.
+export function promptPin(opts = {}) {
+  ensureStyle()
+  return new Promise((resolve) => {
+    const prevFocus = document.activeElement
+    const ov = document.createElement('div'); ov.className = 'sp-ov'
+    const sheet = document.createElement('div'); sheet.className = 'sp-sheet'
+    sheet.setAttribute('role', 'dialog'); sheet.setAttribute('aria-modal', 'true')
+    const grab = document.createElement('div'); grab.className = 'sp-grab'
+    const h = document.createElement('h3'); h.id = 'sp-pin-title'; h.textContent = opts.title || 'Enter your wallet PIN'
+    sheet.setAttribute('aria-labelledby', 'sp-pin-title')
+    const p = document.createElement('p'); p.textContent = opts.message || 'Enter your 4-digit PIN to continue.'
+    const input = document.createElement('input')
+    input.type = 'password'; input.inputMode = 'numeric'; input.setAttribute('pattern', '[0-9]*')
+    input.maxLength = 4; input.autocomplete = 'off'; input.className = 'sp-pin-input'
+    input.setAttribute('aria-label', 'Wallet PIN')
+    const err = document.createElement('p'); err.className = 'sp-pin-err hidden'
+    const row = document.createElement('div'); row.className = 'sp-btns'
+    const no = document.createElement('button'); no.type = 'button'; no.textContent = opts.cancelText || 'Cancel'
+    const ok = document.createElement('button'); ok.type = 'button'; ok.className = 'sp-ok'; ok.textContent = opts.confirmText || 'Confirm'
+    row.append(no, ok); sheet.append(grab, h, p, input, err, row); ov.appendChild(sheet)
+    document.body.appendChild(ov)
+    const prevOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden'
+    let busy = false
+    const close = (v) => {
+      document.removeEventListener('keydown', onKey, true)
+      document.body.style.overflow = prevOverflow
+      ov.remove()
+      try { prevFocus && prevFocus.focus && prevFocus.focus() } catch (_e) { /* ignore */ }
+      resolve(v)
+    }
+    const onKey = (e) => { if (e.key === 'Escape' && !busy) { e.preventDefault(); close(false) } }
+    document.addEventListener('keydown', onKey, true)
+    ov.addEventListener('click', (e) => { if (e.target === ov && !busy) close(false) })
+    no.addEventListener('click', () => { if (!busy) close(false) })
+    input.addEventListener('input', () => {
+      input.value = input.value.replace(/\D/g, '').slice(0, 4)
+      err.classList.add('hidden')
+    })
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); ok.click() } })
+    const submit = async () => {
+      if (busy) return
+      const pin = input.value
+      if (pin.length !== 4) { err.textContent = 'Enter all 4 digits.'; err.classList.remove('hidden'); return }
+      if (!opts.verify) { close(true); return }
+      busy = true; ok.disabled = true; no.disabled = true
+      const prevLabel = ok.textContent; ok.textContent = 'Checking...'
+      try {
+        const result = await opts.verify(pin)
+        if (result && result.ok) { close(true); return }
+        err.textContent = (result && result.error) || 'Wrong PIN. Try again.'
+        err.classList.remove('hidden')
+        input.value = ''; input.focus()
+      } catch (_e) {
+        err.textContent = 'Something went wrong. Try again.'
+        err.classList.remove('hidden')
+      } finally {
+        busy = false; ok.disabled = false; no.disabled = false; ok.textContent = prevLabel
+      }
+    }
+    ok.addEventListener('click', submit)
+    setTimeout(() => input.focus(), 50)
+  })
+}
+
+window.spUI = { toast, confirm: confirmSheet, pin: promptPin }
 
 // Support button: slide away while scrolling down, back on scroll up.
 ensureStyle()

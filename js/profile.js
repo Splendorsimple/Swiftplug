@@ -81,6 +81,37 @@ function init(user) {
     const i = $(b.dataset.for); i.type = i.type === 'password' ? 'text' : 'password'
   }))
 
+  // Wallet PIN — required before adding money to the wallet.
+  ;['pf-pin1', 'pf-pin2'].forEach(id => $(id).addEventListener('input', (e) => {
+    e.target.value = e.target.value.replace(/\D/g, '').slice(0, 4)
+  }))
+  const paintPinStatus = (hasPin) => {
+    $('pf-pin-status').textContent = hasPin
+      ? 'Your wallet PIN is set. You will be asked for it whenever you add money.'
+      : 'No PIN set yet. Set one now — you will need it whenever you add money to your wallet.'
+    $('pf-pin-save').textContent = hasPin ? 'Change PIN' : 'Set PIN'
+  }
+  supabase.rpc('has_wallet_pin', { uid: user.id }).then(({ data, error }) => {
+    if (error) { $('pf-pin-status').textContent = 'Could not check your wallet PIN right now.'; return }
+    paintPinStatus(!!data)
+  })
+  $('pf-pin-save').addEventListener('click', async (e) => {
+    const btn = e.currentTarget, err = $('pf-pin-err')
+    const a = $('pf-pin1').value.trim(), b = $('pf-pin2').value.trim()
+    err.classList.add('hidden')
+    const bad = (m) => { err.textContent = m; err.classList.remove('hidden') }
+    if (!/^[0-9]{4}$/.test(a)) return bad('PIN must be exactly 4 digits.')
+    if (a !== b) return bad('The two PINs do not match.')
+    const prevLabel = btn.textContent
+    btn.disabled = true; btn.textContent = 'Saving...'
+    const { error } = await supabase.rpc('set_wallet_pin', { uid: user.id, pin: a })
+    btn.disabled = false
+    if (error) { btn.textContent = prevLabel; return bad(error.message || 'Could not save your PIN. Try again.') }
+    $('pf-pin1').value = ''; $('pf-pin2').value = ''
+    paintPinStatus(true)
+    tell('Wallet PIN saved.', 'success')
+  })
+
   $('pf-all').addEventListener('click', async () => {
     if (!(await ask('You will be signed out on every phone and computer, including this one.', { title: 'Sign out everywhere?', confirmText: 'Sign out' }))) return
     await supabase.auth.signOut({ scope: 'global' })
