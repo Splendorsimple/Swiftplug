@@ -509,7 +509,7 @@ function initWallet() {
     updatePayBtnLabel()
   })
   document.getElementById('topup-amount').addEventListener('input', updatePayBtnLabel)
-  document.getElementById('pay-btn').addEventListener('click', payWithPaystack)
+  document.getElementById('pay-btn').addEventListener('click', startTopUp)
   document.getElementById('wl-scroll').addEventListener('click', () => {
     document.getElementById('wl-topup').scrollIntoView({ behavior: 'smooth', block: 'start' })
     document.getElementById('topup-amount').focus({ preventScroll: true })
@@ -533,6 +533,59 @@ function initWallet() {
 function updatePayBtnLabel() {
   const amt = Number(document.getElementById('topup-amount').value || 0)
   document.getElementById('pay-btn').textContent = `Pay ${fmt(amt)}`
+}
+
+// Requires the wallet PIN before a top-up is allowed to proceed.
+// If no PIN has been set yet, sends them to Profile > Security to set one first.
+async function startTopUp() {
+  const msg = document.getElementById('topup-msg')
+  msg.textContent = ''
+
+  const { data: hasPin, error: hasPinErr } = await supabase.rpc('has_wallet_pin', { uid: session.user.id })
+  if (hasPinErr) { msg.textContent = 'Could not check your wallet PIN. Try again.'; return }
+
+  if (!hasPin) {
+    const goToProfile = window.spUI
+      ? await window.spUI.confirm(
+          'Set a 4-digit wallet PIN in your profile before adding money. This keeps your wallet safe.',
+          { title: 'Set a wallet PIN first', confirmText: 'Go to Profile', cancelText: 'Not now' }
+        )
+      : window.confirm('Set a wallet PIN in your profile before adding money. Go there now?')
+    if (goToProfile) window.location.href = 'profile.html?tab=security'
+    return
+  }
+
+  const verifyPin = async (pin) => {
+    const { data, error } = await supabase.rpc('verify_wallet_pin', { uid: session.user.id, pin })
+    if (error) return { ok: false, error: pinErrorMessage(error) }
+    return data === true ? { ok: true } : { ok: false, error: 'Wrong PIN. Try again.' }
+  }
+
+  let verified = false
+  if (window.spUI) {
+    verified = await window.spUI.pin({
+      title: 'Enter your wallet PIN',
+      message: 'Confirm this top-up with your 4-digit PIN.',
+      verify: verifyPin
+    })
+  } else {
+    // Fallback if the popup system somehow hasn't loaded — still never skips the PIN check.
+    for (let tries = 0; tries < 3 && !verified; tries++) {
+      const pin = window.prompt('Enter your 4-digit wallet PIN to confirm this top-up:')
+      if (pin === null) break
+      const result = await verifyPin(pin)
+      if (result.ok) verified = true
+      else window.alert(result.error)
+    }
+  }
+  if (verified) payWithPaystack()
+}
+
+function pinErrorMessage(error) {
+  const m = String(error?.message || '')
+  if (m.includes('locked')) return 'Too many wrong tries. Try again in a few minutes.'
+  if (m.includes('no_pin_set')) return 'No PIN set yet. Go to Profile to set one.'
+  return 'Could not check your PIN. Try again.'
 }
 
 function payWithPaystack() {
