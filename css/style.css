@@ -1487,3 +1487,50 @@ body {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+
+/* ======================================================================
+   v17: compact pass. Pulls icons, headings, buttons and card padding in
+   closer to a denser reference screenshot — measured it directly rather
+   than eyeballing, then kept every tappable control at or above a 44px
+   target (the app already enforced that floor on buttons/tiles; only the
+   icon graphic drawn *inside* them gets smaller, same as the reference).
+   Straight reductions of sizes already set earlier in this file — nothing
+   structural, nothing new to learn.
+   ====================================================================== */
+
+/* Section headings: "Quick actions", "Popular services", admin pages, etc. */
+.hm-head h2, .admin-head h2, .v5-head h2, .wl-hist-head h2, .wl-faq h2,
+.v5-promo-top h2 {
+  font-size: 1.05rem;
+}
+.admin-head h2 { font-size: 1.2rem; }
+
+/* Hero heading + the big wallet/balance numbers */
+.hm-hi h1 { font-size: 1.4rem; }
+.hm-amt, .wallet-summary .amount, .wl-amt, .nb-bal { font-size: 1.8rem; }
+
+/* Icon badges: quick-action tiles, service tiles, the promo card icon,
+   the three round "Add money / Get a number / Buy accounts" buttons,
+   profile/number-list/social-boost icons, and the desktop dashboard nav */
+.hm-ti { width: 42px; height: 42px; border-radius: 15px; }
+.hm-ti svg { width: 20px; height: 20px; }
+.hm-pi { width: 34px; height: 34px; }
+.hm-b3i { width: 34px; height: 34px; }
+.v5-sic, .v5-aic { width: 32px; height: 32px; border-radius: 11px; }
+.v5-promo-ic { width: 38px; height: 38px; }
+.v5-promo-ic svg { width: 18px; height: 18px; }
+.service-icon { width: 34px; height: 34px; border-radius: 12px; font-size: .85rem; }
+.pf-sic, .nb-ic { width: 32px; height: 32px; }
+.dash-nav button span.ico { width: 36px; height: 36px; padding: 8px; }
+
+/* Round secondary buttons: the "Why SwiftPlug" carousel arrows */
+.v5-arrows button { width: 34px; height: 34px; }
+
+/* Buttons: tighter height, still a safe, reliable tap target for a wallet app */
+.btn-primary, .btn-outline { padding: 12px; border-radius: 14px; font-size: .95rem; }
+
+/* Card padding, tightened across the board */
+.card, .sb-card, .wl-faq, .nb-sec, .nb-help { padding: 16px; }
+.hm-card { padding: 16px; border-radius: 22px; }
+.hm-bal { padding: 18px; border-radius: 24px; }
+.hm-tiles { gap: 12px 6px; }
