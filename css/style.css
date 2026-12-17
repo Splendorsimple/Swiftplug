@@ -1534,3 +1534,44 @@ body {
 .hm-card { padding: 16px; border-radius: 22px; }
 .hm-bal { padding: 18px; border-radius: 24px; }
 .hm-tiles { gap: 12px 6px; }
+
+/* ======================================================================
+   v18: oversized OTP code-reveal (inspired by the "Blood Help"-style
+   big centered value + quiet metadata line) and a verified-payment badge
+   for confirmed wallet top-ups.
+   ====================================================================== */
+.number-card .otp-panel { display: flex; flex-direction: column; gap: 10px; }
+.number-card .otp-display {
+  font-size: 2.6rem; font-weight: 800; letter-spacing: .16em; padding: 24px 16px 12px;
+}
+.number-card .otp-display.waiting { font-size: 1rem; font-weight: 500; letter-spacing: .02em; padding: 16px; }
+.number-card .otp-meta {
+  display: flex; align-items: center; justify-content: center; gap: 7px; margin: 0;
+  font-size: .78rem; font-weight: 600; color: rgba(var(--hero-fg), .68); text-align: center;
+}
+.otp-live-dot {
+  width: 7px; height: 7px; border-radius: 50%; background: #ff8a8a; flex: none;
+  box-shadow: 0 0 0 0 rgba(239, 68, 68, .55); animation: sp-otp-pulse 1.6s ease-out infinite;
+}
+@keyframes sp-otp-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, .55); }
+  70% { box-shadow: 0 0 0 8px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+.otp-meta-ic {
+  display: inline-flex; align-items: center; justify-content: center; flex: none;
+  width: 15px; height: 15px; border-radius: 50%; background: rgba(34, 197, 94, .18); color: #4ade80;
+}
+.otp-meta-ic svg { width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+
+/* Verified-payment badge: shown after a top-up is server-verified, and on its wallet-history row */
+.sp-verified-badge {
+  display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px;
+  background: rgba(34, 197, 94, .12); color: #22c55e; font-size: .78rem; font-weight: 700;
+  border: 1px solid rgba(34, 197, 94, .25); white-space: nowrap; width: fit-content;
+}
+html.light .sp-verified-badge { background: rgba(22, 163, 74, .1); color: #16a34a; border-color: rgba(22, 163, 74, .22); }
+.sp-verified-badge svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.sp-verified-mini { margin-top: 4px; padding: 3px 9px; font-size: .68rem; gap: 4px; }
+.sp-verified-mini svg { width: 11px; height: 11px; }
+#topup-msg.sp-verified-wrap { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
