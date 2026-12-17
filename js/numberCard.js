@@ -22,7 +22,11 @@ export function createNumberCard(number, onExpired, opts = {}) {
       <span class="timer mono" id="timer-${number.id}"></span>
     </div>
     ${opts.label ? `<p class="muted" style="margin:0;font-size:.85rem">${opts.label}</p>` : ''}
-    ${isDisposable ? `<div class="otp-display mono waiting" data-otp>Waiting for SMS...</div>` : ''}
+    ${isDisposable ? `
+    <div class="otp-panel" data-otp-panel>
+      <div class="otp-display mono waiting" data-otp>Waiting for SMS...</div>
+      <p class="otp-meta" data-otp-meta><span class="otp-live-dot"></span>Waiting for your code&hellip;</p>
+    </div>` : ''}
     <div class="inbox" id="inbox-${number.id}">
       ${isDisposable ? '' : '<p class="muted" style="font-size:.9rem">Waiting for messages...</p>'}
     </div>
@@ -57,6 +61,7 @@ export function createNumberCard(number, onExpired, opts = {}) {
     ta.remove()
   }
   const otpEl = el.querySelector('[data-otp]')
+  const otpMetaEl = el.querySelector('[data-otp-meta]')
   const copyOtpBtn = el.querySelector('[data-copy-otp]')
   const cancelBtn = el.querySelector('[data-cancel]')
   const errEl = el.querySelector('[data-err]')
@@ -104,6 +109,11 @@ export function createNumberCard(number, onExpired, opts = {}) {
       otpEl.classList.toggle('waiting', !currentCode)
       if (copyOtpBtn) copyOtpBtn.disabled = !currentCode
       if (cancelBtn && messages.length) cancelBtn.classList.add('hidden')
+      if (otpMetaEl) {
+        otpMetaEl.innerHTML = currentCode
+          ? '<span class="otp-meta-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>Code received &middot; tap Copy OTP'
+          : '<span class="otp-live-dot"></span>Waiting for your code&hellip;'
+      }
     }
     if (!messages.length) { inboxEl.innerHTML = otpEl ? '' : '<p class="muted" style="font-size:.9rem">Waiting for messages...</p>'; return }
     inboxEl.innerHTML = messages.map(m => `

@@ -89,6 +89,9 @@ let pickers = {}
 const CHEV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'
 const MAGNIFIER = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>'
 const hide = (id, yes = true) => document.getElementById(id)?.classList.toggle('hidden', yes)
+const escHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+const VERIFIED_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>'
+const verifiedBadgeHtml = (ref) => `<span class="sp-verified-badge">${VERIFIED_ICON}Verified${ref ? ` &middot; Ref ${escHtml(ref.slice(-8))}` : ''}</span>`
 
 // A searchable drop-down that opens inline under its button.
 function createPicker(root, cfg) {
@@ -621,8 +624,10 @@ async function verifyPayment(reference) {
     if (!res.ok || !result.ok) throw new Error(result.error || 'Verification failed')
     await loadSidebarBalance()
     await loadHistory()
-    msg.textContent = `Wallet topped up with ${fmt(result.credited)}!`
+    msg.classList.add('sp-verified-wrap')
+    msg.innerHTML = `<span>Wallet topped up with ${fmt(result.credited)}!</span>${verifiedBadgeHtml(reference)}`
   } catch (err) {
+    msg.classList.remove('sp-verified-wrap')
     msg.textContent = (err.message || 'Verification failed') + ' If you were charged, your wallet will update shortly. If it does not, contact Support with your payment receipt.'
   }
 }
@@ -672,7 +677,7 @@ function drawHistory() {
     const k = kindOf(t), pos = Number(t.amount) >= 0
     const time = new Date(t.created_at).toLocaleTimeString('en-NG', { hour: 'numeric', minute: '2-digit' })
     html += `<div class="wh-row"><span class="wh-ic ${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg></span>
-      <div class="wh-main"><b>${escH(t.note || t.type || '')}</b><small>${escH(time)}</small></div>
+      <div class="wh-main"><b>${escH(t.note || t.type || '')}</b><small>${escH(time)}</small>${t.type === 'topup' && t.reference ? verifiedBadgeHtml(t.reference).replace('sp-verified-badge', 'sp-verified-badge sp-verified-mini') : ''}</div>
       <span class="wh-amt mono ${pos ? 'in' : 'neg'}">${pos ? '+' : '\u2212'}${fmt(Math.abs(t.amount))}</span></div>`
   })
   box.innerHTML = html
