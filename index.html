@@ -24,7 +24,7 @@
 <div id="navbar" class="navbar"></div>
 
 <main class="container hm">
-  <div id="home-hi" class="hm-hi hidden"><span id="home-greet">Hello</span><h1 id="home-name">Hi</h1><p>Here's a quick look at your account.</p></div>
+  <div id="home-hi" class="hm-hi hidden"><span class="eyebrow hm-eyebrow">YOUR ACCOUNT</span><span id="home-greet">Hello</span><h1 id="home-name">Hi</h1><p>Here's a quick look at your account.</p></div>
 
   <section id="home-balance" class="hm-bal hidden">
     <div class="hm-bal-top"><span>Wallet balance</span><button type="button" id="home-eye" class="hm-eye" aria-label="Show or hide balance"></button></div>
@@ -36,27 +36,27 @@
     </div>
   </section>
 
-  <section class="hm-card">
-    <div class="hm-head"><h2>Quick actions</h2></div>
+  <section class="hm-tiles-wrap">
+    <div class="hm-head"><span class="hm-kicker">Get things done</span><h2>Quick actions</h2></div>
     <div id="home-tiles" class="hm-tiles"></div>
   </section>
 
   <section id="home-stats" class="v5-stats hidden"></section>
 
   <section id="home-activity" class="hm-card hidden">
-    <div class="hm-head v5-head"><div><h2>Recent activity</h2><p>Your latest wallet movements.</p></div><a class="v5-more" href="dashboard.html?section=wallet#history">All transactions &rarr;</a></div>
+    <div class="hm-head v5-head"><div><span class="hm-kicker">Latest movements</span><h2>Recent activity</h2><p>Your latest wallet movements.</p></div><a class="v5-more" href="dashboard.html?section=wallet#history">All transactions &rarr;</a></div>
     <div id="home-rows"></div>
   </section>
 
   <section class="hm-card">
-    <div class="hm-head"><h2>Popular services</h2></div>
+    <div class="hm-head"><span class="hm-kicker">Trending this week</span><h2>Popular services</h2></div>
     <input id="home-search" placeholder="Find a service..." autocomplete="off" />
     <div class="service-grid" id="home-service-grid" style="margin-top:14px"></div>
     <p id="home-empty" class="muted hidden" style="margin-top:20px">No services yet. Check back soon.</p>
   </section>
 
   <section class="hm-card v5-promo" id="home-promo">
-    <div class="v5-promo-top"><h2>Why SwiftPlug</h2><div class="v5-arrows"><button type="button" id="promo-prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" id="promo-next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div></div>
+    <div class="v5-promo-top"><div><span class="hm-kicker">Why choose us</span><h2>Why SwiftPlug</h2></div><div class="v5-arrows"><button type="button" id="promo-prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button><button type="button" id="promo-next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button></div></div>
     <div class="v5-promo-body"><span class="v5-promo-ic" id="promo-ic"></span><div><b id="promo-t"></b><p id="promo-d"></p></div></div>
     <div class="v5-dots" id="promo-dots"></div>
   </section>
