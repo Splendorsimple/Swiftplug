@@ -1680,7 +1680,6 @@ html.light .card, html.light .hm-card, html.light .sb-card, html.light .pf-card,
   display: block; font-size: .72rem; font-weight: 800; letter-spacing: .09em;
   text-transform: uppercase; color: rgb(var(--accent)); margin-bottom: 5px;
 }
-.hm-eyebrow { margin-bottom: 10px; }
 
 .hm-tiles-wrap { padding: 2px 2px 0; }
 .hm-tiles-wrap .hm-head { margin-bottom: 16px; }
@@ -1688,3 +1687,16 @@ html.light .card, html.light .hm-card, html.light .sb-card, html.light .pf-card,
 /* .hm is already a grid with its own gap — bump that instead of stacking
    margins on top of it, so sections get more breathing room once, not twice. */
 .hm { gap: 28px; }
+
+/* ======================================================================
+   v22: dashboard (Get a number / My numbers / Wallet) hierarchy pass —
+   same idea as the Home screen: a real kicker+heading intro where a
+   section had none at all, kickers on sub-sections, and more breathing
+   room between stacked cards. Reuses .hm-kicker from the Home pass.
+   ====================================================================== */
+.dash-intro { margin-bottom: 20px; }
+.dash-intro h1 { margin: 2px 0 0; font-size: 1.6rem; letter-spacing: -.02em; }
+.dash-intro p { margin: 4px 0 0; }
+
+.wl { gap: 22px; }
+.wl-top-up .hm-kicker, .wl-hist-head .hm-kicker, .wl-faq .hm-kicker { margin-bottom: 4px; }
