@@ -42,6 +42,7 @@
   <section>
     <!-- GET A NUMBER -->
     <div id="section-get">
+      <div class="dash-intro"><span class="hm-kicker">Virtual numbers</span><h1>Get a number</h1><p class="muted">Pick a country and service, pay from your wallet, get your code.</p></div>
       <div class="segmented" id="kind-toggle" style="margin-bottom:20px">
         <button data-kind="disposable" class="active">One-time</button>
         <button data-kind="real">Longer-term</button>
@@ -55,17 +56,27 @@
             <button type="button" class="bn-icon-btn" id="bn-reset" aria-label="Start over"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button>
           </div>
           <p class="bn-pending hidden" id="bn-pending"></p>
-          <div class="bn-step"><span class="bn-num">1</span><span>Select country</span></div>
+
+          <div class="bn-track" id="bn-track" aria-hidden="true">
+            <div class="bn-track-step" data-step="1"><span class="bn-track-dot">1</span><span class="bn-track-label">Country</span></div>
+            <span class="bn-track-line"></span>
+            <div class="bn-track-step" data-step="2"><span class="bn-track-dot">2</span><span class="bn-track-label">Service</span></div>
+            <span class="bn-track-line"></span>
+            <div class="bn-track-step" data-step="3"><span class="bn-track-dot">3</span><span class="bn-track-label">Buy</span></div>
+          </div>
+
+          <label class="bn-label">Country</label>
           <div class="bn-field" id="bn-country"></div>
           <button type="button" class="bn-clear hidden" id="bn-clear-country">&times; Clear country</button>
-          <div class="bn-step"><span class="bn-num">2</span><span>Select service</span></div>
+          <label class="bn-label">Service</label>
           <div class="bn-field" id="bn-service"></div>
           <button type="button" class="bn-clear hidden" id="bn-clear-service">&times; Clear service</button>
           <div id="bn-server-wrap" class="hidden">
-            <div class="bn-step"><span class="bn-num">3</span><span>Choose a server</span></div>
+            <label class="bn-label">Server</label>
             <div class="bn-field" id="bn-server"></div>
           </div>
           <p class="bn-note hidden" id="bn-none">No numbers are available for this right now. Try another country or service.</p>
+          <p class="bn-price-callout hidden" id="bn-price-callout">The price of <b id="bn-price-service"></b> is <b id="bn-price-amt" class="mono"></b></p>
           <div id="dqty-wrap" class="hidden">
             <div class="field" style="display:flex;align-items:center;gap:10px;margin-top:16px">
               <label style="margin:0">Quantity</label>
@@ -78,13 +89,21 @@
               <div style="display:flex;justify-content:space-between;font-weight:700;margin-top:8px;padding-top:8px;border-top:1px solid rgba(var(--line),.1)"><span>Total</span><span id="dtotal" class="mono">₦0</span></div>
             </div>
             <p class="error-text hidden" id="derror"></p>
-            <button class="btn-primary" id="dbuy-btn">Buy number</button>
+            <button class="btn-primary" id="dbuy-btn"><svg viewBox="0 0 24 24" aria-hidden="true" class="bn-buybtn-ic"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L21 7H6"/></svg><span class="bn-buybtn-label">Buy number</span></button>
           </div>
           <p class="bn-hint" id="bn-hint">No number available or price too high? Try another server.
             <button type="button" class="link hidden" id="bn-another">Choose another server</button></p>
         </div>
 
-        <div class="card bn-card" style="margin-top:16px" id="orders-card">
+        <div class="wl-faq bn-help" style="margin-top:20px">
+          <span class="hm-kicker">Having trouble?</span>
+          <h2>Quick fixes</h2>
+          <details><summary>Not receiving your code?</summary><p>Wait 2&ndash;5 minutes first &mdash; most codes arrive by then. If nothing comes, cancel the number from "Active orders" below; you get an automatic refund and can try another server or country.</p></details>
+          <details><summary>Picked the wrong country or service?</summary><p>Use "Clear country" or "Clear service" above to start that step over before you pay &mdash; nothing is charged until you tap Buy.</p></details>
+          <details><summary>Paid but no number appeared?</summary><p>Refresh "Active orders" below with the icon at the top of that card. If it's still missing after a minute, check your wallet history &mdash; a failed purchase is refunded automatically.</p></details>
+        </div>
+
+        <div class="card bn-card" style="margin-top:28px" id="orders-card">
           <div class="bn-head">
             <span class="bn-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></svg>Active orders</span>
             <button type="button" class="bn-icon-btn" id="orders-refresh" aria-label="Refresh orders"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v5h-5"/></svg></button>
@@ -96,31 +115,44 @@
 
       <!-- Real numbers flow -->
       <div id="real-flow" class="hidden">
-        <div class="bn-step"><span class="bn-num">1</span><span>Select country</span></div>
-        <div class="bn-field" id="rn-country"></div>
-        <div id="rn-plan-wrap" class="hidden">
-          <div class="bn-step"><span class="bn-num">2</span><span>Choose a plan</span></div>
-          <div class="bn-field" id="rn-plan"></div>
-        </div>
-        <p class="muted hidden" id="rn-none" style="margin:12px 0 0">No longer-term plans for this country yet.</p>
-        <div id="rqty-wrap" class="hidden" style="margin-top:12px">
-          <div class="field" style="display:flex;align-items:center;gap:10px">
-            <label style="margin:0">Quantity</label>
-            <div class="qty-control" style="width:120px"><button id="rqty-minus">−</button><span id="rqty-value" class="mono">1</span><button id="rqty-plus">+</button></div>
+        <div class="card bn-card">
+          <div class="bn-head"><span class="bn-title"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v3M16 3v3"/></svg>Buy a longer-term number</span></div>
+
+          <div class="bn-track" id="bn-track-real" aria-hidden="true">
+            <div class="bn-track-step" data-step="1"><span class="bn-track-dot">1</span><span class="bn-track-label">Country</span></div>
+            <span class="bn-track-line"></span>
+            <div class="bn-track-step" data-step="2"><span class="bn-track-dot">2</span><span class="bn-track-label">Plan</span></div>
+            <span class="bn-track-line"></span>
+            <div class="bn-track-step" data-step="3"><span class="bn-track-dot">3</span><span class="bn-track-label">Buy</span></div>
           </div>
-          <div class="card" style="margin:12px 0">
-            <div style="display:flex;justify-content:space-between;font-size:.9rem"><span class="muted">Subtotal</span><span id="rsubtotal" class="mono">₦0</span></div>
-            <div id="rdiscount-row" class="hidden" style="display:flex;justify-content:space-between;font-size:.9rem;color:rgb(var(--highlight))"><span>Discount</span><span id="rdiscount-amt" class="mono"></span></div>
-            <div style="display:flex;justify-content:space-between;font-weight:700;margin-top:8px;padding-top:8px;border-top:1px solid rgba(var(--line),.1)"><span>Total</span><span id="rtotal" class="mono">₦0</span></div>
+
+          <label class="bn-label">Country</label>
+          <div class="bn-field" id="rn-country"></div>
+          <div id="rn-plan-wrap" class="hidden">
+            <label class="bn-label">Plan</label>
+            <div class="bn-field" id="rn-plan"></div>
           </div>
-          <p class="error-text hidden" id="rerror"></p>
-          <button class="btn-primary" id="rbuy-btn">Buy</button>
+          <p class="muted hidden" id="rn-none" style="margin:12px 0 0">No longer-term plans for this country yet.</p>
+          <div id="rqty-wrap" class="hidden" style="margin-top:12px">
+            <div class="field" style="display:flex;align-items:center;gap:10px">
+              <label style="margin:0">Quantity</label>
+              <div class="qty-control" style="width:120px"><button id="rqty-minus">−</button><span id="rqty-value" class="mono">1</span><button id="rqty-plus">+</button></div>
+            </div>
+            <div class="bn-totals">
+              <div style="display:flex;justify-content:space-between;font-size:.9rem"><span class="muted">Subtotal</span><span id="rsubtotal" class="mono">₦0</span></div>
+              <div id="rdiscount-row" class="hidden" style="display:flex;justify-content:space-between;font-size:.9rem;color:rgb(var(--highlight))"><span>Discount</span><span id="rdiscount-amt" class="mono"></span></div>
+              <div style="display:flex;justify-content:space-between;font-weight:700;margin-top:8px;padding-top:8px;border-top:1px solid rgba(var(--line),.1)"><span>Total</span><span id="rtotal" class="mono">₦0</span></div>
+            </div>
+            <p class="error-text hidden" id="rerror"></p>
+            <button class="btn-primary" id="rbuy-btn"><svg viewBox="0 0 24 24" aria-hidden="true" class="bn-buybtn-ic"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L21 7H6"/></svg><span class="bn-buybtn-label">Buy</span></button>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- MY NUMBERS -->
     <div id="section-mine" class="hidden">
+      <div class="dash-intro"><span class="hm-kicker">Your lines</span><h1>My numbers</h1><p class="muted">Every active number, ready for its code.</p></div>
       <div id="my-numbers-list" class="card-grid"></div>
       <p id="no-numbers-msg" class="muted hidden">No active numbers yet. Get your first line from "Get a number".</p>
     </div>
@@ -146,6 +178,7 @@
       </div>
 
       <div class="card wl-top-up" id="wl-topup">
+        <span class="hm-kicker">Top up</span>
         <h3>Add money</h3>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px" id="amount-presets"></div>
         <div class="field"><label for="topup-amount">Amount</label><input type="number" id="topup-amount" min="100" value="1000" /></div>
@@ -153,7 +186,7 @@
         <p id="topup-msg" class="muted" style="margin-top:8px"></p>
       </div>
 
-      <div id="history" class="wl-hist-head"><h2>History</h2></div>
+      <div id="history" class="wl-hist-head"><span class="hm-kicker">Your activity</span><h2>History</h2></div>
       <div class="wl-tabs" id="wl-tabs">
         <button type="button" class="active" data-f="all">All</button>
         <button type="button" data-f="in">Money in</button>
@@ -163,6 +196,7 @@
       <p id="no-tx-msg" class="muted hidden">No transactions yet.</p>
 
       <div class="wl-faq">
+        <span class="hm-kicker">Need help?</span>
         <h2>Questions</h2>
         <details><summary>How long does adding money take?</summary><p>Usually a few seconds after Paystack confirms your payment. If your wallet has not updated after a few minutes, contact support with your payment receipt.</p></details>
         <details><summary>What is the smallest amount I can add?</summary><p>₦100 per top-up.</p></details>

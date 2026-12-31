@@ -25,21 +25,29 @@
 
 <main class="container sb">
   <div class="sb-hero">
+    <span class="hm-kicker">Social accounts</span>
     <h1>Buy accounts</h1>
     <p>Pick a category, choose how many, and your login details appear here right after you pay.</p>
     <a class="sb-hist-btn" href="#orders"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M3 6h.01M3 12h.01M3 18h.01"/></svg> My accounts</a>
   </div>
 
   <section class="sb-card" id="sb-form-card">
+    <div class="bn-track" id="bn-track-acc" aria-hidden="true">
+      <div class="bn-track-step active" data-step="1"><span class="bn-track-dot">1</span><span class="bn-track-label">Account</span></div>
+      <span class="bn-track-line"></span>
+      <div class="bn-track-step" data-step="2"><span class="bn-track-dot">2</span><span class="bn-track-label">Buy</span></div>
+    </div>
+
     <div id="sb-platforms" class="sb-chips sb-chips-wrap"></div>
 
     <div class="v5-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="sb-search" type="search" placeholder="Search accounts" autocomplete="off" /></div>
 
-    <div class="field"><label for="sb-service">Account</label><select id="sb-service"></select></div>
+    <label class="bn-label">Account</label>
+    <div class="field"><select id="sb-service"></select></div>
     <p class="muted sb-note" id="sb-count"></p>
 
-    <div class="field"><label for="sb-qty">How many</label><input id="sb-qty" type="number" inputmode="numeric" min="1" value="1" />
-      <small class="sb-limits" id="sb-limits">Pick an account to see the price and what is left.</small></div>
+    <div class="field"><label for="sb-qty">How many</label><input id="sb-qty" type="number" inputmode="numeric" min="1" value="1" /></div>
+    <p class="bn-price-callout" id="sb-limits">Pick an account to see the price and what is left.</p>
 
     <div class="sb-total"><span>Charge</span><b class="mono" id="sb-total">&mdash;</b></div>
     <div class="sb-pay"><span class="sb-pay-l">Paying from</span><span class="sb-pay-w"><b>Wallet</b><span class="mono js-bal" id="sb-bal" data-v="₦ …">₦ …</span></span></div>
@@ -68,7 +76,7 @@
   </section>
 
   <section class="sb-card" id="orders">
-    <div class="sb-head"><h2>My accounts</h2><button type="button" class="pill-btn" id="sb-refresh">Refresh</button></div>
+    <div class="sb-head"><div><span class="hm-kicker">Your purchases</span><h2>My accounts</h2></div><button type="button" class="pill-btn" id="sb-refresh">Refresh</button></div>
     <div id="sb-orders"></div>
   </section>
 </main>

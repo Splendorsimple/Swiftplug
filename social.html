@@ -25,26 +25,36 @@
 
 <main class="container sb">
   <div class="sb-hero">
+    <span class="hm-kicker">Grow your presence</span>
     <h1>Social Boost</h1>
     <p>Pick a platform, paste your link, choose how many. Your wallet pays and the order starts straight away.</p>
     <a class="sb-hist-btn" href="#orders"><svg viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M3 6h.01M3 12h.01M3 18h.01"/></svg> Order history</a>
   </div>
 
   <section class="sb-card" id="sb-form-card">
+    <div class="bn-track" id="bn-track-smm">
+      <div class="bn-track-step active" data-step="1"><span class="bn-track-dot">1</span><span class="bn-track-label">Service</span></div>
+      <span class="bn-track-line"></span>
+      <div class="bn-track-step" data-step="2"><span class="bn-track-dot">2</span><span class="bn-track-label">Details</span></div>
+      <span class="bn-track-line"></span>
+      <div class="bn-track-step" data-step="3"><span class="bn-track-dot">3</span><span class="bn-track-label">Order</span></div>
+    </div>
+
     <div id="sb-platforms" class="sb-chips sb-chips-wrap"></div>
 
     <div class="v5-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="sb-search" type="search" placeholder="Search services" autocomplete="off" /></div>
 
-    <div class="field"><label for="sb-service">Service</label><select id="sb-service"></select></div>
+    <label class="bn-label" for="sb-service">Service</label>
+    <div class="field"><select id="sb-service"></select></div>
     <p class="muted sb-note" id="sb-count"></p>
 
     <div class="field"><label for="sb-link">Link or username</label><input id="sb-link" placeholder="Paste the link to your post or profile" autocomplete="off" /></div>
-    <div class="field"><label for="sb-qty">Quantity</label><input id="sb-qty" type="number" inputmode="numeric" min="1" placeholder="How many?" />
-      <small class="sb-limits" id="sb-limits">Pick a service to see the minimum and maximum.</small></div>
+    <div class="field"><label for="sb-qty">Quantity</label><input id="sb-qty" type="number" inputmode="numeric" min="1" placeholder="How many?" /></div>
+    <p class="bn-price-callout" id="sb-limits">Pick a service to see the minimum and maximum.</p>
 
     <div class="sb-total"><span>Charge</span><b class="mono" id="sb-total">&mdash;</b></div>
     <div class="sb-pay"><span class="sb-pay-l">Paying from</span><span class="sb-pay-w"><b>Wallet</b><span class="mono js-bal" id="sb-bal" data-v="₦ …">₦ …</span></span></div>
-    <button class="btn-primary" id="sb-buy" type="button">Place order</button>
+    <button class="btn-primary" id="sb-buy" type="button"><svg class="bn-buybtn-ic" viewBox="0 0 24 24" width="18" height="18"><path d="M3 3h2l2.4 12.4a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.6L22 8H6"/><circle cx="9" cy="21" r="1"/><circle cx="18" cy="21" r="1"/></svg><span class="bn-buybtn-label">Place order</span></button>
     <p id="sb-msg" class="sb-msg hidden"></p>
   </section>
 
@@ -69,7 +79,7 @@
   </section>
 
   <section class="sb-card" id="orders">
-    <div class="sb-head"><h2>Order history</h2><button type="button" class="pill-btn" id="sb-refresh">Refresh</button></div>
+    <div class="sb-head"><div><span class="hm-kicker">Your orders</span><h2>Order history</h2></div><button type="button" class="pill-btn" id="sb-refresh">Refresh</button></div>
     <div id="sb-orders"></div>
   </section>
 </main>
