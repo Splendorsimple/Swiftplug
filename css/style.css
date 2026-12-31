@@ -1590,6 +1590,7 @@ html.light .sp-verified-badge { background: rgba(22, 163, 74, .1); color: #16a34
 .card, .hm-card, .sb-card, .pf-card, .wl-faq, .nb-sec, .nb-help, .admin-main, .v5-stat {
   --surface: 250, 251, 246;
   --surface2: 236, 238, 226;
+  --bg: 236, 238, 226;
   --fg: 23, 26, 20;
   --muted: 101, 107, 96;
   --line: 0, 0, 0;
@@ -1700,3 +1701,40 @@ html.light .card, html.light .hm-card, html.light .sb-card, html.light .pf-card,
 
 .wl { gap: 22px; }
 .wl-top-up .hm-kicker, .wl-hist-head .hm-kicker, .wl-faq .hm-kicker { margin-bottom: 4px; }
+
+/* ======================================================================
+   v23: Buy-a-number redesign, drawing from a KS-Store-style flow —
+   a connected 1-2-3 progress tracker, plain field labels instead of
+   numbered rows, a live price callout once a server/plan is chosen,
+   an icon in the Buy button, and a troubleshooting accordion under
+   the card (reusing .wl-faq). Paste at the very end of style.css.
+   ====================================================================== */
+.bn-track { display: flex; align-items: flex-start; gap: 0; margin: 4px 0 22px; }
+.bn-track-step { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 0 0 auto; width: 64px; }
+.bn-track-dot {
+  width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: .82rem; font-weight: 800;
+  background: rgba(var(--line), .08); color: rgb(var(--muted)); border: 2px solid rgba(var(--line), .12); transition: all .2s;
+}
+.bn-track-step[data-step="1"] .bn-track-dot { background: rgba(var(--accent), .18); color: rgb(var(--accent)); border-color: rgb(var(--accent)); }
+.bn-track-step.active .bn-track-dot { background: rgb(var(--accent)); color: rgb(var(--accentink)); border-color: rgb(var(--accent)); }
+.bn-track-step.done .bn-track-dot { background: rgb(var(--accent)); color: rgb(var(--accentink)); border-color: rgb(var(--accent)); position: relative; font-size: 0; }
+.bn-track-step.done .bn-track-dot::before {
+  content: "\2713"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: .85rem; font-weight: 800;
+}
+.bn-track-label { font-size: .72rem; font-weight: 700; color: rgb(var(--muted)); text-align: center; }
+.bn-track-step.active .bn-track-label, .bn-track-step.done .bn-track-label { color: rgb(var(--fg)); }
+.bn-track-line { flex: 1 1 auto; height: 2px; background: rgba(var(--line), .12); margin-top: 13px; min-width: 10px; }
+
+.bn-label { display: block; font-size: .78rem; font-weight: 700; color: rgb(var(--muted)); text-transform: uppercase; letter-spacing: .03em; margin: 16px 0 6px; }
+.bn-label:first-of-type { margin-top: 0; }
+
+.bn-price-callout {
+  margin: 14px 0 0; padding: 12px 14px; border-radius: 14px; font-size: .92rem;
+  background: rgba(var(--accent), .13); color: rgb(var(--fg));
+}
+.bn-price-callout b { color: rgb(var(--highlight)); }
+html:not(.light) .bn-price-callout b { color: rgb(var(--accent)); }
+
+.bn-buybtn-ic { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; margin-right: 8px; vertical-align: -4px; }
+
+.bn-help { margin-top: 20px; }
