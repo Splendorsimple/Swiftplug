@@ -18,6 +18,21 @@ let services = []
 let platform = ''   // '' means All platforms
 let current = null
 
+function setBnTrack(trackId, step) {
+  document.querySelectorAll(`#${trackId} .bn-track-step`).forEach(el => {
+    const n = Number(el.dataset.step)
+    el.classList.toggle('done', n < step)
+    el.classList.toggle('active', n === step)
+  })
+}
+function updateSmmTrack() {
+  if (!current) return setBnTrack('bn-track-smm', 1)
+  const link = $('sb-link').value.trim()
+  const q = Math.floor(Number($('sb-qty').value) || 0)
+  const qtyOk = q >= (current.min_qty || 1) && q <= (current.max_qty || Infinity)
+  setBnTrack('bn-track-smm', (link && qtyOk) ? 3 : 2)
+}
+
 async function callFn(name, body) {
   const { data: { session: s } } = await supabase.auth.getSession()
   const res = await fetch(`${SUPABASE_URL}/functions/v1/${name}`, {
@@ -65,13 +80,14 @@ function pick() {
   current = services.find(s => s.id === $('sb-service').value) || null
   if (!current) {
     $('sb-limits').textContent = 'Pick a service to see the minimum and maximum.'
-    paintTotal(); return
+    paintTotal(); updateSmmTrack(); return
   }
   $('sb-limits').textContent = `${fmt(current.sell_per_1000)} per 1,000. Minimum ${Number(current.min_qty).toLocaleString()}, maximum ${Number(current.max_qty).toLocaleString()}.`
   const q = Number($('sb-qty').value) || 0
   if (q && q < current.min_qty) $('sb-qty').value = current.min_qty
   $('sb-qty').placeholder = `${Number(current.min_qty).toLocaleString()} to ${Number(current.max_qty).toLocaleString()}`
   paintTotal()
+  updateSmmTrack()
 }
 function drawPlatforms() {
   const counts = {}
@@ -126,7 +142,8 @@ $('sb-platforms').addEventListener('click', (e) => {
   platform = b.dataset.p; drawPlatforms(); drawServices()
 })
 $('sb-service').addEventListener('change', pick)
-$('sb-qty').addEventListener('input', paintTotal)
+$('sb-qty').addEventListener('input', () => { paintTotal(); updateSmmTrack() })
+$('sb-link').addEventListener('input', updateSmmTrack)
 $('sb-search').addEventListener('input', drawServices)
 $('sb-info-tabs').addEventListener('click', (e) => {
   const b = e.target.closest('button[data-t]'); if (!b) return
@@ -145,16 +162,17 @@ $('sb-buy').addEventListener('click', async (e) => {
   if (!link) return say('Paste your link or username.', true)
   if (qty < current.min_qty || qty > current.max_qty) return say(`Quantity must be between ${current.min_qty} and ${current.max_qty}.`, true)
   if (!(await ask(`Order ${qty.toLocaleString()} for ${fmt(total())}?\n\n${current.name}\n${link}`, { title: 'Place this order?', confirmText: 'Place order' }))) return
-  btn.disabled = true; btn.textContent = 'Placing order...'
+  btn.disabled = true; btn.querySelector('.bn-buybtn-label').textContent = 'Placing order...'
   try {
     await callFn('smm-order', { service_id: current.id, link, quantity: qty })
     say('Order placed. Track it under My orders.', false)
     $('sb-link').value = ''
     await loadOrders(); loadBal()
+    updateSmmTrack()
   } catch (err) {
     say(err.message, true, err.status === 402 || /insufficient/i.test(err.message || ''))
   }
-  btn.disabled = false; btn.textContent = 'Place order'
+  btn.disabled = false; btn.querySelector('.bn-buybtn-label').textContent = 'Place order'
 })
 
 async function loadBal() {

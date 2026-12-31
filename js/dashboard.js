@@ -83,6 +83,18 @@ let dPricing = null
 let dQty = 1
 let dOptions = []
 let pendingService = null
+
+// Lights up the 1-2-3 progress tracker above a buy card: steps before the
+// current one get a "done" check, the current one gets the active ring.
+function setBnTrack(trackId, step) {
+  const track = document.getElementById(trackId)
+  if (!track) return
+  track.querySelectorAll('.bn-track-step').forEach((el) => {
+    const n = Number(el.dataset.step)
+    el.classList.toggle('done', n < step)
+    el.classList.toggle('active', n === step)
+  })
+}
 let orderCards = []
 let pickers = {}
 
@@ -199,19 +211,21 @@ function resetServer() {
   dPricing = null; dOptions = []; dQty = 1
   document.getElementById('dqty-value').textContent = '1'
   pickers.server?.clear(); pickers.server?.setItems([])
-  hide('bn-server-wrap'); hide('bn-none'); hide('dqty-wrap'); hide('bn-another')
+  hide('bn-server-wrap'); hide('bn-none'); hide('dqty-wrap'); hide('bn-another'); hide('bn-price-callout')
   document.getElementById('derror')?.classList.add('hidden')
 }
 function resetService() {
   bnService = null
   pickers.service?.clear(); hide('bn-clear-service')
   resetServer()
+  setBnTrack('bn-track', bnCountry ? 2 : 1)
 }
 function resetAll() {
   bnCountry = null
   pickers.country?.clear(); hide('bn-clear-country')
   pickers.service?.setItems([]); pickers.service?.disable(true)
   resetService()
+  setBnTrack('bn-track', 1)
 }
 function updatePending() {
   const el = document.getElementById('bn-pending')
@@ -248,13 +262,17 @@ async function onServicePick(it) {
   if (dOptions.length === 1) { const only = serverItems()[0]; pickers.server.select(only); await onServerPick(only) }
   else pickers.server.open(false)   // the servers drop down for the buyer to choose
 }
-function resetServerOnly() { dPricing = null; dOptions = []; pickers.server?.clear(); hide('bn-server-wrap'); hide('bn-none'); hide('dqty-wrap'); hide('bn-another') }
+function resetServerOnly() { dPricing = null; dOptions = []; pickers.server?.clear(); hide('bn-server-wrap'); hide('bn-none'); hide('dqty-wrap'); hide('bn-another'); hide('bn-price-callout') }
 
 async function onServerPick(it) {
   dPricing = it.row
   dQty = 1; document.getElementById('dqty-value').textContent = '1'
   document.getElementById('dmax-note').textContent = `max ${maxQtyFor(dPricing)} per purchase`
   hide('dqty-wrap', false)
+  document.getElementById('bn-price-service').textContent = bnService?.name || 'this service'
+  document.getElementById('bn-price-amt').textContent = fmt(dPricing.sell_price)
+  hide('bn-price-callout', false)
+  setBnTrack('bn-track', 3)
   await updateDisposableTotals()
 }
 
@@ -365,7 +383,7 @@ async function buyDisposable() {
   const btn = document.getElementById('dbuy-btn')
   errorEl.classList.add('hidden')
   if (!dPricing) { errorEl.textContent = 'Choose a server first.'; errorEl.classList.remove('hidden'); return }
-  btn.disabled = true; btn.textContent = 'Reserving number...'
+  btn.disabled = true; btn.querySelector('.bn-buybtn-label').textContent = 'Reserving number...'
   try {
     const { data: { session } } = await supabase.auth.getSession()
     const res = await fetch(`${SUPABASE_URL}/functions/v1/purchase-disposable`, {
@@ -390,7 +408,7 @@ async function buyDisposable() {
   } catch (err) {
     showBuyError(errorEl, err)
   } finally {
-    btn.disabled = false; btn.textContent = 'Buy number'
+    btn.disabled = false; btn.querySelector('.bn-buybtn-label').textContent = 'Buy number'
   }
 }
 
@@ -411,12 +429,12 @@ async function initRealFlow() {
   pickers.rcountry = createPicker(document.getElementById('rn-country'), {
     placeholder: 'Choose a country', searchPlaceholder: 'Search countries...', empty: 'No countries available yet.',
     icon: '<svg viewBox="0 0 24 24" aria-hidden="true" class="bn-ph"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
-    onPick: (it) => { rCountry = it.country; loadRealPlans() }
+    onPick: (it) => { rCountry = it.country; loadRealPlans(); setBnTrack('bn-track-real', 2) }
   })
   pickers.rplan = createPicker(document.getElementById('rn-plan'), {
     placeholder: 'Choose a plan', search: false, empty: 'No plans available.',
     icon: '<svg viewBox="0 0 24 24" aria-hidden="true" class="bn-ph"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>',
-    onPick: (it) => { rSelectedPlan = it.row; rQty = 1; document.getElementById('rqty-value').textContent = '1'; document.getElementById('rqty-wrap').classList.remove('hidden'); updateRealTotals() }
+    onPick: (it) => { rSelectedPlan = it.row; rQty = 1; document.getElementById('rqty-value').textContent = '1'; document.getElementById('rqty-wrap').classList.remove('hidden'); updateRealTotals(); setBnTrack('bn-track-real', 3) }
   })
   pickers.rcountry.setItems(items)
   document.getElementById('rqty-minus').addEventListener('click', () => setRQty(rQty - 1))
@@ -458,7 +476,7 @@ async function buyReal() {
   const errorEl = document.getElementById('rerror')
   const btn = document.getElementById('rbuy-btn')
   errorEl.classList.add('hidden')
-  btn.disabled = true; btn.textContent = 'Provisioning...'
+  btn.disabled = true; btn.querySelector('.bn-buybtn-label').textContent = 'Provisioning...'
   try {
     const { data: { session } } = await supabase.auth.getSession()
     const res = await fetch(`${SUPABASE_URL}/functions/v1/purchase-real`, {
@@ -473,7 +491,7 @@ async function buyReal() {
   } catch (err) {
     showBuyError(errorEl, err)
   } finally {
-    btn.disabled = false; btn.textContent = 'Buy'
+    btn.disabled = false; btn.querySelector('.bn-buybtn-label').textContent = 'Buy'
   }
 }
 

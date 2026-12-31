@@ -18,6 +18,16 @@ let products = []
 let category = ''   // '' means All categories
 let current = null
 
+function setBnTrack(trackId, step) {
+  const track = document.getElementById(trackId)
+  if (!track) return
+  track.querySelectorAll('.bn-track-step').forEach((el) => {
+    const n = Number(el.dataset.step)
+    el.classList.toggle('done', n < step)
+    el.classList.toggle('active', n === step)
+  })
+}
+
 async function callFn(name, body) {
   const { data: { session: s } } = await supabase.auth.getSession()
   const res = await fetch(`${SUPABASE_URL}/functions/v1/${name}`, {
@@ -64,12 +74,13 @@ function drawProducts() {
 }
 function pick() {
   current = products.find(p => p.id === $('sb-service').value) || null
-  if (!current) { $('sb-limits').textContent = 'Pick an account to see the price and what is left.'; paintTotal(); return }
+  if (!current) { $('sb-limits').textContent = 'Pick an account to see the price and what is left.'; paintTotal(); setBnTrack('bn-track-acc', 1); return }
   $('sb-limits').textContent = `${fmt(current.sell_price)} each. ${Number(current.stock).toLocaleString()} left. You can buy ${current.min_qty} to ${maxBuy()} at a time.`
   const q = Number($('sb-qty').value) || 0
   if (q < current.min_qty) $('sb-qty').value = current.min_qty
   if (q > maxBuy()) $('sb-qty').value = maxBuy()
   paintTotal()
+  setBnTrack('bn-track-acc', 2)
 }
 function drawCategories() {
   const counts = {}
